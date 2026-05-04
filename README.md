@@ -1,75 +1,97 @@
 # Summify
 
-**Summify** is a web application designed to generate concise and coherent summaries of research papers, making complex academic content more accessible and easier to understand. The app is built using the T5 model and lexrank algorithm, and provides users with customizable options for summary length and input formats, such as text input, URLs, and PDF/Word documents.
+**Summify** is a summarization project with two separate applications:
+
+- **Abstractive Summarizer:** A Streamlit app that summarizes input text and uploaded documents using a transformer model.
+- **Extractive Summarizer:** A Flask app that summarizes text and article URLs using spaCy and LexRank-style sentence scoring.
+
+## Repository Structure
+
+- `Abstractive-Summify-main/`: Streamlit-based abstractive summarizer
+- `Extractive-Summify/`: Flask-based extractive summarizer
 
 ## Features
 
-- **Customizable Summary Length:** Users can choose the desired length of the summary.
-- **Multiple Input Formats:** Supports direct text input, URLs, and document uploads (PDF/Word).
-- **Advanced Metrics for Summary Quality:** Includes ROUGE scores, Flesch Reading Ease, and Gunning Fog Index to ensure readability and accuracy of the summaries.
+- Summarize pasted text
+- Summarize uploaded PDF and DOCX files in the abstractive app
+- Summarize article content from a URL in the extractive app
+- Display readability metrics in the extractive app
 
 ## Technologies Used
 
-- **Backend:** Python, Flask
-- **Frontend:** Streamlit, HTML, CSS
-- **NLP Models:** T5 (Text-to-Text Transfer Transformer)
-- **Other Libraries:** Transformers, Pandas, Numpy
+- **Abstractive app:** Streamlit, Transformers, Torch, PyPDF2, python-docx
+- **Extractive app:** Flask, spaCy, Sumy, BeautifulSoup, textstat
+- **Language model:** `sshleifer/distilbart-cnn-12-6`
 
-## Installation
-
-### Prerequisites
-
-Make sure you have the following installed:
-
-- Python 3.x
-- pip (Python package installer)
-
-### Clone the Repository
+## Clone the Repository
 
 ```bash
-git clone https://github.com/Shivam093/Summify-E.git
+git clone https://github.com/AnshShah-18/Summify.git
+cd Summify
 ```
 
-### Install the Required Libraries
+## Setup and Run
 
-Install the necessary dependencies using the `requirements.txt` file.
+### 1. Abstractive Summarizer
 
 ```bash
+cd Abstractive-Summify-main
+python3.10 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
-```
-
-### Run the Application
-
-You can run the application using Flask or Streamlit.
-
-#### Running with Flask
-
-```bash
-flask run
-```
-
-#### Running with Streamlit
-
-```bash
 streamlit run app.py
 ```
 
+Notes:
+
+- The app runs locally at `http://localhost:8501` by default.
+- The first summarization request may take longer while the model downloads and caches.
+
+### 2. Extractive Summarizer
+
+```bash
+cd Extractive-Summify
+python3.10 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python -m spacy download en_core_web_sm
+flask --app app.py run
+```
+
+Notes:
+
+- The Flask app runs locally at `http://127.0.0.1:5000` by default.
+- If you want to use a different port, run `flask --app app.py run --port 5001`.
+
 ## Usage
 
-1. **Upload Your Document:** You can input a research paper by uploading a PDF/Word document, entering a URL, or pasting the text directly.
-2. **Customize Summary Length:** Choose the desired length of your summary.
-3. **Generate Summary:** Click the "Summarize" button to generate a summary.
-4. **View Quality Metrics:** Review the generated summary along with ROUGE scores, Flesch Reading Ease, and Gunning Fog Index for readability and accuracy.
+### Abstractive App
 
-## Future Enhancements
+1. Open the Streamlit app.
+2. Choose either `Summarize Text` or `Summarize Document`.
+3. Paste text or upload a `.pdf` / `.docx` file.
+4. Click the summarize button to generate a summary.
 
-- **Hybrid Models:** Investigate the combination of BART and T5 models for improved summarization.
-- **Context-Aware Summarization:** Incorporate linguistic features and context-awareness to enhance the coherence of generated summaries.
-- **Multi-Document Summarization:** Extend the application to handle summarization of multiple documents simultaneously.
-- **Video-to-Text Summarization:** Explore summarization of video content into text format.
+### Extractive App
+
+1. Open the Flask app.
+2. Paste text into the text summarizer, or provide a URL.
+3. Submit the form to generate an extractive summary.
+4. Review the readability metrics shown in the UI.
+
+## Important Notes
+
+- This repository does **not** use a single root `requirements.txt`; each app has its own dependency file.
+- The current abstractive app uses a BART-based summarization model rather than T5.
+- Summary length is currently determined by the app logic and is not user-configurable in the UI.
+
+## Future Improvements
+
+- Add one-click setup scripts for both apps
+- Unify the project structure and documentation
+- Add tests for startup and summarization flows
+- Improve model and UI consistency across both apps
 
 ## Contributions
 
-Contributions are welcome! Feel free to open an issue or submit a pull request.
-
----
+Contributions are welcome. Feel free to open an issue or submit a pull request.
