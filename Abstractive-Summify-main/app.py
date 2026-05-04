@@ -1,6 +1,6 @@
 import streamlit as st
 from PyPDF2 import PdfReader
-from transformers import BartForConditionalGeneration, BartTokenizer, pipeline
+from transformers import pipeline
 import docx
 
 # model_name = "facebook/bart-large-cnn"  # Example model name
@@ -13,15 +13,19 @@ import docx
 
 # summarizer = pipeline("summarization", model=model, tokenizer= tokenizer)
 st.set_page_config(layout="wide")
-# summarizer = pipeline("summarization", model="facebook/bart-large-cnn")
-summarizer = pipeline("summarization", model="Falconsai/text_summarization")
 
 @st.cache_resource
+def get_summarizer():
+    return pipeline("summarization", model="sshleifer/distilbart-cnn-12-6")
+
+
 def text_summary(text, maxlength=None):
-    #create summary instance
-    length= int(0.07*len(text))
-    result = summarizer(text,max_length=250, min_length=length, do_sample=False)
-    return result
+    # Keep the generated summary short enough for the demo app while avoiding
+    # invalid `min_length` values on short inputs.
+    summarizer = get_summarizer()
+    min_length = max(20, min(120, len(text.split()) // 4))
+    result = summarizer(text, max_length=250, min_length=min_length, do_sample=False)
+    return result[0]["summary_text"]
 
 def extract_text_from_pdf(file_path):
     text=""

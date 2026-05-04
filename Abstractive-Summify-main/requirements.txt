@@ -1,3 +1,6 @@
 txtai[all]
 streamlit
 PyPDF2
+python-docx
+torch
+transformers<5
